@@ -1,6 +1,27 @@
 import * as pkg from '../package.json';
 import classes from './index.module.css';
 
+const enum TipoBaixa {
+  AUTOMATICO,
+  MANUAL,
+}
+interface CardInfo {
+  tipo_baixa: TipoBaixa;
+  descricao: string;
+  quantidade: number;
+  card: HTMLElement;
+}
+
+const enum TipoPagina {
+  INICIAL,
+  ALERTAS,
+}
+interface GridInfo {
+  pagina: TipoPagina;
+  grid: HTMLElement;
+  cards: CardInfo[];
+}
+
 wrap_error(main)();
 
 function wrap_error<A extends unknown[]>(fn: (...args: A) => void) {
@@ -15,107 +36,195 @@ function wrap_error<A extends unknown[]>(fn: (...args: A) => void) {
   };
 }
 
+let collator: Intl.Collator | undefined;
 function main() {
-  const observer = new MutationObserver(mutation_list => {
-    if (document.location.pathname !== '/alertas') return;
-    const grid_novo = mutation_list
-      .values()
-      .reduce(
-        (prev: HTMLElement | null, mut) =>
-          mut.target instanceof HTMLElement &&
-          mut.target.matches('section.alertas-dashboard') &&
-          mut.addedNodes.length === 1 &&
-          mut.addedNodes[0] instanceof HTMLElement &&
-          mut.addedNodes[0].matches('div.dashboard-grid') &&
-          mut.removedNodes.length === 0
-            ? mut.addedNodes[0]!
-            : prev,
-        null
-      );
-    if (!grid_novo) return;
-    const adicionados = mutation_list
-      .values()
-      .filter(m => m.target === grid_novo)
-      .flatMap(m => m.addedNodes)
-      .filter(n => n instanceof HTMLElement)
-      .filter(n => n.matches('bnmp-alertas-card'))
-      .toArray();
-    if (isNonEmptyArray(adicionados)) {
-      // disconnect();
-      console.log({ adicionados });
-      update(grid_novo, adicionados);
-    }
-  });
-  window.addEventListener('beforeunload', () => observer.disconnect());
-  document.body.classList.add(classes.body!);
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-}
-
-const update = wrap_error(
-  (grid: HTMLElement, adicionados: NEArray<HTMLElement>) => {
-    if (adicionados.some(c => c.parentElement !== grid)) {
-      throw new Error('Não foi possível obter o elemento pai dos cards.');
-    }
-    const collator = new Intl.Collator('pt', { sensitivity: 'base' });
-    const cards = adicionados
-      .map(card => {
-        const next = card.nextSibling;
-        const description = card.querySelector<HTMLElement>(
-          '.alert-card__description'
-        );
-        const tipo_baixa = description
-          ?.querySelector<HTMLElement>('.alert-card__tipo-baixa')
-          ?.textContent?.trim();
-        const texto = description?.lastChild?.textContent?.trim();
-        const total = Number(
-          card.querySelector<HTMLElement>('.alert-card__total')?.textContent ??
-            'NaN'
-        );
-        if (
-          next === null ||
-          (tipo_baixa !== 'Alerta Automático-' &&
-            tipo_baixa !== 'Alerta Manual-') ||
-          texto === undefined ||
-          Number.isNaN(total)
-        ) {
-          throw new Error('Não foi possível obter as informações necessárias.');
-        }
-        const manual = tipo_baixa === 'Alerta Manual-';
-        card.classList.add(classes.card!);
-        if (manual) {
-          card.classList.add(classes.manual!);
+  const map = new WeakMap<HTMLElement, number>();
+  const mutation_observer = new MutationObserver(
+    wrap_error(() => {
+      const dados = ((): GridInfo | null => {
+        if (document.location.pathname === '/pagina-inicial') {
+          const grids = new Set<HTMLElement>();
+          const cards = document
+            .querySelectorAll(
+              'bnmp-dashboard-alertas > section.alertas > div.alertas-grid > button.alerta-card:has(span.alerta-titulo) > span.alerta-quantidade'
+            )
+            .values()
+            .map((span): CardInfo => {
+              const texto_qtd = span.textContent.trim();
+              const quantidade = Number(texto_qtd);
+              if (texto_qtd === '' || Number.isNaN(quantidade)) {
+                throw new Error(
+                  'Não foi possível obter a quantidade de alertas do card.'
+                );
+              }
+              const card = span.parentElement!;
+              const titulo =
+                card.querySelector<HTMLElement>('span.alerta-titulo')!;
+              const descricao = titulo.firstChild?.textContent?.trim();
+              if (descricao === undefined) {
+                throw new Error('Não foi possível obter a descrição do card.');
+              }
+              const grid = card.parentElement!;
+              grids.add(grid);
+              return {
+                tipo_baixa: TipoBaixa.MANUAL,
+                descricao,
+                quantidade,
+                card,
+              };
+            })
+            .toArray();
+          if (grids.size === 0) {
+            return null;
+          } else if (grids.size > 1) {
+            throw new Error('Não foi possível obter o elemento pai dos cards.');
+          }
+          return {
+            pagina: TipoPagina.INICIAL,
+            grid: [...grids][0]!,
+            cards,
+          };
+        } else if (document.location.pathname.match(/^\/alertas\/?/)) {
+          const grids = new Set<HTMLElement>();
+          const cards = document
+            .querySelectorAll(
+              'bnmp-alertas div.dashboard-grid > bnmp-alertas-card > button.alert-card:has(span.alert-card__description > span.alert-card__tipo-baixa) > span.alert-card__total'
+            )
+            .values()
+            .map((span): CardInfo => {
+              const texto_qtd = span.textContent.trim();
+              const quantidade = Number(texto_qtd);
+              if (texto_qtd === '' || Number.isNaN(quantidade)) {
+                throw new Error(
+                  'Não foi possível obter a quantidade de alertas do card.'
+                );
+              }
+              const sub_card = span.parentElement!;
+              const elemento_descricao = sub_card.querySelector<HTMLElement>(
+                'span.alert-card__description'
+              )!;
+              const descricao =
+                elemento_descricao.lastChild?.textContent?.trim();
+              if (descricao === undefined) {
+                throw new Error('Não foi possível obter a descrição do card.');
+              }
+              const tipo_baixa = [
+                elemento_descricao.querySelector<HTMLElement>(
+                  ':scope > span.alert-card__tipo-baixa'
+                )!,
+              ]
+                .map(el => el.textContent?.trim())
+                .map(t =>
+                  t === 'Alerta Automático-'
+                    ? TipoBaixa.AUTOMATICO
+                    : t === 'Alerta Manual-'
+                      ? TipoBaixa.MANUAL
+                      : undefined
+                )[0];
+              if (tipo_baixa === undefined) {
+                throw new Error(
+                  'Não foi possível obter o tipo de baixa do card.'
+                );
+              }
+              const card = sub_card.parentElement!;
+              const grid = card.parentElement!;
+              grids.add(grid);
+              return {
+                tipo_baixa,
+                descricao,
+                quantidade,
+                card,
+              };
+            })
+            .toArray();
+          if (grids.size === 0) {
+            return null;
+          } else if (grids.size > 1) {
+            throw new Error('Não foi possível obter o elemento pai dos cards.');
+          }
+          return {
+            pagina: TipoPagina.ALERTAS,
+            grid: [...grids][0]!,
+            cards,
+          };
         } else {
-          card.classList.add(classes.automatico!);
+          return null;
         }
-        if (total === 0) {
-          card.classList.add(classes.vazio!);
-        }
-        return {
-          card,
-          next,
-          manual,
-          texto,
-          total,
-        };
-      })
-      .sort(
-        concatCompare(
-          compareBy(c => (c.total > 0 ? -1 : 1)),
-          compareBy(c => (c.manual ? -1 : 1)),
-          compareBy(c => c.texto, collator.compare)
+      })();
+      if (dados === null) return;
+      const changes = dados.cards
+        .map(
+          ({
+            tipo_baixa,
+            descricao,
+            quantidade,
+            card,
+          }):
+            | {
+                status: 'unchanged';
+              }
+            | ({
+                status: 'changed' | 'new';
+              } & CardInfo) => {
+            let status = !map.has(card)
+              ? ('new' as const)
+              : map.get(card) !== quantidade
+                ? ('changed' as const)
+                : ('unchanged' as const);
+            if (status === 'unchanged') return { status };
+            else return { card, descricao, quantidade, tipo_baixa, status };
+          }
         )
-      );
-    grid.append(...cards.flatMap(c => [c.card, c.next]));
-  }
-);
+        .filter(x => x.status !== 'unchanged');
+      if (changes.length === 0) return;
+      for (const { status, quantidade, card, tipo_baixa } of changes) {
+        map.set(card, quantidade);
+        card.classList.toggle(classes.vazio!, quantidade === 0);
+        if (status === 'new') {
+          card.classList.add(classes.card!);
+          card.classList.toggle(
+            classes.manual!,
+            tipo_baixa === TipoBaixa.MANUAL
+          );
+          card.classList.toggle(
+            classes.automatico!,
+            tipo_baixa === TipoBaixa.AUTOMATICO
+          );
+        }
+      }
 
-const NEArraySymbol = Symbol();
-type NEArray<T> = [T, ...T[]] & { [NEArraySymbol]: NEArray<any> };
-function isNonEmptyArray<T>(arr: T[]): arr is NEArray<T> {
-  return arr.length > 0;
+      if (changes.some(c => c.status === 'new')) {
+        dados.grid.classList.add(classes.grid!);
+        document.body.classList.toggle(
+          classes['body-inicial']!,
+          dados.pagina === TipoPagina.INICIAL
+        );
+        document.body.classList.toggle(
+          classes['body-alertas']!,
+          dados.pagina === TipoPagina.ALERTAS
+        );
+        if (dados.pagina === TipoPagina.ALERTAS) {
+          collator ??= new Intl.Collator('pt', { sensitivity: 'base' });
+          const sorted = [...dados.cards].sort(
+            concatCompare(
+              compareBy(c => (c.quantidade > 0 ? -1 : 1)),
+              compareBy(c => (c.tipo_baixa === TipoBaixa.MANUAL ? -1 : 1)),
+              compareBy(c => c.descricao, collator.compare)
+            )
+          );
+          dados.grid.append(
+            ...sorted.flatMap(c => [c.card, c.card.nextSibling!])
+          );
+        }
+      }
+      console.log('changed');
+    })
+  );
+  mutation_observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('beforeunload', () => {
+    mutation_observer.disconnect();
+  });
+  document.body.classList.add(classes.body!);
 }
 
 function defaultCompare<T>(a: T, b: T): number {
