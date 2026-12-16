@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        acelerar-relatorio-geral
-// @name:pt-BR  Acelerar relatório geral
+// @name:pt-BR  eproc - acelerar relatório geral
 // @namespace   http://nadameu.com.br
 // @grant       none
 // @version     2.0.0

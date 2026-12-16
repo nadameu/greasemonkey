@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        fechar-janelas
-// @name:pt-BR  Fechar janelas abertas
+// @name:pt-BR  eproc - fechar janelas abertas
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfpr.jus.br/eprocV2/controlador.php?acao=processo_selecionar&*
 // @match       https://eproc.jfrs.jus.br/eprocV2/controlador.php?acao=processo_selecionar&*

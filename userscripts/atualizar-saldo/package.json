@@ -1,7 +1,7 @@
 {
   "name": "atualizar-saldos",
-  "gm_name": "Atualizar saldos",
-  "version": "4.5.0",
+  "gm_name": "eproc - atualizar saldos",
+  "version": "4.5.1",
   "private": true,
   "description": "Atualiza o saldo de contas judiciais",
   "author": "nadameu",

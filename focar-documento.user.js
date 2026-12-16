@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        focar-documento
-// @name:pt-BR  Focar documento ao abrir
+// @name:pt-BR  eproc - focar documento ao abrir
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfpr.jus.br/eprocV2/controlador.php?acao=acessar_documento&*
 // @match       https://eproc.jfrs.jus.br/eprocV2/controlador.php?acao=acessar_documento&*

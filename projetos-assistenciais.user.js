@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        projetos-assistenciais
-// @name:pt-BR  Projetos assistenciais
+// @name:pt-BR  eproc - projetos assistenciais
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfsc.jus.br/eprocV2/controlador.php?acao=entidade_assistencial_projeto_listar&*
 // @grant       GM_addStyle

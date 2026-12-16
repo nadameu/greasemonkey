@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        acoes-bloco-nova-aba
-// @name:pt-BR  Ações em bloco em nova aba
+// @name:pt-BR  eproc - ações em bloco em nova aba
 // @namespace   https://nadameu.com.br
 // @grant       none
 // @version     2.1.1

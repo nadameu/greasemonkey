@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        altura-de-iframe
-// @name:pt-BR  Altura do iframe
+// @name:pt-BR  eproc - altura do iframe
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfsc.jus.br/eprocV2/controlador.php
 // @grant       none

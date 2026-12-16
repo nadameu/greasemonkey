@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        ultimo-link-clicado
-// @name:pt-BR  Último link clicado
+// @name:pt-BR  eproc - último link clicado
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfsc.jus.br/eprocV2/controlador.php
 // @grant       GM_addStyle

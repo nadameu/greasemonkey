@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        aparencia-tela-aguarde
-// @name:pt-BR  Aparência da tela "Aguarde..."
+// @name:pt-BR  eproc - aparência da tela "Aguarde..."
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfpr.jus.br/eprocV2/controlador.php
 // @match       https://eproc.jfrs.jus.br/eprocV2/controlador.php

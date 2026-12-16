@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        validar-assinatura-digital
-// @name:pt-BR  Validar assinatura digital
+// @name:pt-BR  eproc - validar assinatura digital
 // @description Envia documentos PDF para o site validar.iti.gov.br para validação de assinatura digital
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfpr.jus.br/eprocV2/controlador.php?acao=acessar_documento&*

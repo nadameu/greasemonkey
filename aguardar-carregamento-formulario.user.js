@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        aguardar-carregamento-formulario
-// @name:pt-BR  Aguardar carregamento do formulário
+// @name:pt-BR  eproc - aguardar carregamento do formulário
 // @namespace   http://nadameu.com.br
 // @grant       none
 // @version     4.0.0

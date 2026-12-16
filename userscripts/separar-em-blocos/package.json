@@ -1,8 +1,9 @@
 {
   "name": "separar-em-blocos",
+  "gm_name": "eproc - separar em blocos",
   "description": "Separar processos em blocos",
   "private": true,
-  "version": "4.2.0",
+  "version": "4.2.1",
   "type": "module",
   "author": "nadameu",
   "scripts": {

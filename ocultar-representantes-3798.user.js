@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        ocultar-representantes-3798
-// @name:pt-BR  Ocultar representantes 3798
+// @name:pt-BR  eproc - ocultar representantes 3798
 // @namespace   http://nadameu.com.br
 // @grant       none
 // @version     5.0.0

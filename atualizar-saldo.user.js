@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         atualizar-saldos
-// @name:pt-BR   Atualizar saldos
+// @name:pt-BR   eproc - atualizar saldos
 // @namespace    http://nadameu.com.br
 // @version      4.5.0
 // @author       nadameu

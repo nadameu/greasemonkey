@@ -1,8 +1,9 @@
+import { enderecosEproc } from '@nadameu/enderecos-eproc';
+import target from '@nadameu/esbuild-target';
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
 import monkey from 'vite-plugin-monkey';
-import { enderecosEproc } from '@nadameu/enderecos-eproc';
-import target from '@nadameu/esbuild-target';
+import pkg from './package.json' with { type: 'json' };
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
     monkey({
       entry: 'src/index.ts',
       userscript: {
-        name: { 'pt-BR': 'Separar em blocos' },
+        name: { 'pt-BR': pkg.gm_name },
         namespace: 'http://nadameu.com.br',
         match: [
           'processo_selecionar',

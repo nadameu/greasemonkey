@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         verificar-agendamento
-// @name:pt-BR   Verificar agendamento
+// @name:pt-BR   eproc - verificar agendamento
 // @namespace    http://nadameu.com.br
-// @version      1.1.2
+// @version      1.1.3
 // @author       Paulo R. Maurici Jr.
 // @description  Fecha a tela de alteração de agendamento quando a minuta foi criada em bloco
 // @match        https://eproc.jfpr.jus.br/eprocV2/controlador.php?acao=minuta_verificar_agendamento&*
@@ -13,13 +13,12 @@
 
 (function () {
   'use strict';
-
-  class AssertionError extends Error {
+  var AssertionError = class extends Error {
     name = 'AssertionError';
     constructor(message) {
       super(message);
     }
-  }
+  };
   function assert(condition, message) {
     if (!condition) throw new AssertionError(message);
   }
@@ -30,13 +29,12 @@
   function isLiteral(literal) {
     return value => value === literal;
   }
-  const isNull = isLiteral(null);
   function negate(predicate) {
     return value => !predicate(value);
   }
-  const isNotNull = negate(isNull);
-  const arrayHasLength = num => obj => obj.length === num;
-  const arrayHasAtLeastLength = num => array => array.length >= num;
+  var isNotNull = negate(isLiteral(null));
+  var arrayHasLength = num => obj => obj.length === num;
+  var arrayHasAtLeastLength = num => array => array.length >= num;
   try {
     main();
   } catch (error) {
@@ -44,10 +42,7 @@
   }
   function main() {
     const botao = obterBotao();
-    const ehLote = obterEhLote();
-    if (ehLote) {
-      botao.click();
-    }
+    if (obterEhLote()) botao.click();
   }
   function obterBotao() {
     return check(
@@ -57,14 +52,13 @@
     )[0];
   }
   function obterEhLote() {
-    const heading = check(
-      arrayHasLength(1),
-      document.querySelectorAll('#divInfraBarraLocalizacao h4'),
-      'Mais de um título encontrado.'
-    )[0];
     const minuta = check(
       isNotNull,
-      heading.textContent.match(/^Agendamento da Minuta .*(\d+)$/),
+      check(
+        arrayHasLength(1),
+        document.querySelectorAll('#divInfraBarraLocalizacao h4'),
+        'Mais de um título encontrado.'
+      )[0].textContent.match(/^Agendamento da Minuta .*(\d+)$/),
       'Número da minuta não encontrado.'
     )[1];
     const linha = check(
@@ -80,12 +74,12 @@
         .toArray() ?? [],
       'Quantidade inesperada de linhas encontradas.'
     )[0];
-    const ehLote =
+    return (
       check(arrayHasAtLeastLength(1), linha.cells)[
         linha.cells.length - 1
       ].querySelectorAll(
         '#divListaRecursosMinuta > a img[src$="imagens/minuta_editar_lote.gif"]'
-      ).length > 0;
-    return ehLote;
+      ).length > 0
+    );
   }
 })();

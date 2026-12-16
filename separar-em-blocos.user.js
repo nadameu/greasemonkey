@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         separar-em-blocos
-// @name:pt-BR   Separar em blocos
+// @name:pt-BR   eproc - separar em blocos
 // @namespace    http://nadameu.com.br
-// @version      4.2.0
+// @version      4.2.1
 // @author       nadameu
 // @description  Permite a separação de processos em blocos para movimentação separada
 // @match        https://eproc.jfpr.jus.br/eprocV2/controlador.php?acao=processo_selecionar&*
@@ -22,61 +22,73 @@
 // @grant        window.close
 // ==/UserScript==
 
-(function (preact, hooks) {
+(function (preact, preact_hooks) {
   'use strict';
-
-  const d = new Set();
-  const importCSS = async e => {
-    d.has(e) ||
-      (d.add(e),
-      (t => {
-        typeof GM_addStyle == 'function'
-          ? GM_addStyle(t)
-          : (document.head || document.documentElement)
-              .appendChild(document.createElement('style'))
-              .append(t);
-      })(e));
+  var s = new Set();
+  var _css = async t => {
+    if (s.has(t)) return;
+    s.add(t);
+    (c => {
+      if (typeof GM_addStyle === 'function') GM_addStyle(c);
+      else
+        (document.head || document.documentElement)
+          .appendChild(document.createElement('style'))
+          .append(c);
+    })(t);
   };
-
-  class _Either {
-    catch(f2) {
-      return this.match({ Left: f2, Right: () => this });
+  var _Either = class {
+    catch(f) {
+      return this.match({
+        Left: f,
+        Right: () => this,
+      });
     }
-    chain(f2) {
-      return this.match({ Left: () => this, Right: f2 });
+    chain(f) {
+      return this.match({
+        Left: () => this,
+        Right: f,
+      });
     }
-    mapLeft(f2) {
-      return this.match({ Left: x => Left(f2(x)), Right: () => this });
+    mapLeft(f) {
+      return this.match({
+        Left: x => Left(f(x)),
+        Right: () => this,
+      });
     }
-    map(f2) {
-      return this.match({ Left: () => this, Right: x => Right(f2(x)) });
+    map(f) {
+      return this.match({
+        Left: () => this,
+        Right: x => Right(f(x)),
+      });
     }
-  }
-  class _Left extends _Either {
+  };
+  var _Left = class extends _Either {
+    leftValue;
+    isLeft = true;
+    isRight = false;
     constructor(leftValue) {
       super();
       this.leftValue = leftValue;
     }
-    isLeft = true;
-    isRight = false;
-    match({ Left: Left2 }) {
-      return Left2(this.leftValue);
+    match({ Left }) {
+      return Left(this.leftValue);
     }
-  }
+  };
   function Left(leftValue) {
     return new _Left(leftValue);
   }
-  class _Right extends _Either {
+  var _Right = class extends _Either {
+    rightValue;
+    isLeft = false;
+    isRight = true;
     constructor(rightValue) {
       super();
       this.rightValue = rightValue;
     }
-    isLeft = false;
-    isRight = true;
-    match({ Right: Right2 }) {
-      return Right2(this.rightValue);
+    match({ Right }) {
+      return Right(this.rightValue);
     }
-  }
+  };
   function Right(rightValue) {
     return new _Right(rightValue);
   }
@@ -89,43 +101,18 @@
     }
     return Right(results);
   }
-  const estilosScss =
-    '.gm-blocos__lista,.gm-blocos__dialog,.gm-blocos__processo{--accent: hsl(333, 40%, 25%);--bg: hsl(333, 10%, 30%);--border: hsl(333, 15%, 60%);--disabled: hsl(333, 5%, 37.5%);--disabled-text: hsl(333, 0%, 80%);--shadow: hsl(333, 12.5%, 17.5%);--muted-accent: hsl(333, 25%, 25%);--text: hsl(333, 0%, 100%)}.bootstrap-styles .gm-blocos__lista{margin:4px;padding:4px 8px;border-radius:4px;width:max-content;background:var(--bg);color:var(--text);box-shadow:0 3px 3px var(--shadow)}.bootstrap-styles .gm-blocos__lista h4{margin:3px 0;font-size:1.25rem;font-weight:300}.bootstrap-styles .gm-blocos__lista input[type=image]{border:none}.bootstrap-styles .gm-blocos__lista table{margin:6px 0 12px;border-collapse:collapse}.bootstrap-styles .gm-blocos__lista td{margin:0;padding:3px .5ch;vertical-align:middle}.bootstrap-styles .gm-blocos__lista td a[href]{color:#fff}.bootstrap-styles .gm-blocos__lista td label{font-size:.92rem;margin:0}.bootstrap-styles .gm-blocos__lista td small{font-size:.75rem}.bootstrap-styles .gm-blocos__lista tr{border:1px solid var(--disabled);border-width:1px 0}.bootstrap-styles .gm-blocos__lista tfoot td{padding-top:.75em;padding-bottom:.75em}.bootstrap-styles .gm-blocos__lista input.rename{font-size:1em}.bootstrap-styles .gm-blocos__lista .gm-erro,.bootstrap-styles .gm-blocos__lista .gm-aviso{padding:.1em .5ex;font-size:.9rem;background:#f4f1f1;color:#c00;margin:2px auto 6px;width:fit-content}.bootstrap-styles .gm-blocos__processo button,.bootstrap-styles .gm-blocos__lista button,.gm-blocos__dialog button{display:block;margin:0 auto 7px;padding:2px 20px;font-size:.86rem;border:none;border-radius:3px;box-shadow:0 2px 4px var(--shadow);background:var(--muted-accent);color:var(--text)}.bootstrap-styles .gm-blocos__processo button:hover,.bootstrap-styles .gm-blocos__lista button:hover,.gm-blocos__dialog button:hover{transition:background-color .1s ease-in;background:var(--accent)}.bootstrap-styles .gm-blocos__processo button:disabled,.bootstrap-styles .gm-blocos__lista button:disabled,.gm-blocos__dialog button:disabled{background:var(--disabled);color:var(--disabled-text);box-shadow:none}.bootstrap-styles .gm-blocos__dialog{background:var(--bg);color:var(--text);font-family:var(--font-family-sans-serif);font-size:1rem;min-width:25vw;border:3px ridge var(--border);box-shadow:0 4px 8px 4px #100a0c80;border-radius:12px}.bootstrap-styles .gm-blocos__dialog::backdrop{background:#100a0cbf}.bootstrap-styles .gm-blocos__dialog form{display:grid;grid-template-rows:1fr 10fr 1fr;justify-items:center;align-items:center}.bootstrap-styles .gm-blocos__dialog form div{font-weight:700}.bootstrap-styles .gm-blocos__nome{all:unset}.bootstrap-styles .gm-blocos__processos{all:unset;border:1px inset var(--border);padding:.5em .5ch}.bootstrap-styles .gm-blocos__processo{margin:2px 3px 4px;padding:4px;border-radius:4px;background:var(--bg);color:var(--text);box-shadow:0 3px 3px var(--shadow)}.bootstrap-styles .gm-blocos__processo h4{margin:3px 0;font-size:1.25rem;font-weight:300}.bootstrap-styles .gm-blocos__processo ul{list-style-type:none;margin:3px 0 7px;padding:0}.bootstrap-styles .gm-blocos__processo li{position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-gap:5px;align-items:center;margin:4px 0;padding:5px;border-radius:2px}.bootstrap-styles .gm-blocos__processo li:before{content:"";position:absolute;top:2px;width:100%;height:100%;border-bottom:1px solid #888;pointer-events:none}.bootstrap-styles .gm-blocos__processo li:last-of-type:before{content:none}.bootstrap-styles .gm-blocos__processo li:hover{background:var(--accent)}.bootstrap-styles .gm-blocos__processo label{margin:0;font-size:.92rem}.bootstrap-styles .gm-blocos__processo .placeholder span{height:1.38rem;animation:pulse 1s ease-in-out infinite alternate;border-radius:4px}.bootstrap-styles .gm-blocos__processo .placeholder span:first-of-type,.bootstrap-styles .gm-blocos__processo .placeholder span:last-of-type{width:1.38rem}@keyframes pulse{0%{background-color:var(--disabled)}to{background-color:var(--bg)}}.bootstrap-styles .gm-blocos__processo .error{margin:10px 5%;padding:4px 5%;border-radius:4px;font-weight:500;background:#fff;color:red}';
-  importCSS(estilosScss);
-  var f = 0;
-  function u(e, t, n, o, i, u2) {
-    t || (t = {});
-    var a,
-      c,
-      p = t;
-    if ('ref' in p)
-      for (c in ((p = {}), t)) 'ref' == c ? (a = t[c]) : (p[c] = t[c]);
-    var l = {
-      type: e,
-      props: p,
-      key: n,
-      ref: a,
-      __k: null,
-      __: null,
-      __b: 0,
-      __e: null,
-      __c: null,
-      constructor: void 0,
-      __v: --f,
-      __i: -1,
-      __u: 0,
-      __source: i,
-      __self: u2,
-    };
-    if ('function' == typeof e && (a = e.defaultProps))
-      for (c in a) void 0 === p[c] && (p[c] = a[c]);
-    return (preact.options.vnode && preact.options.vnode(l), l);
-  }
+  _css(
+    '.gm-blocos__lista,.gm-blocos__dialog,.gm-blocos__processo{--accent:#59263d;--bg:#54454c;--border:#a88a97;--disabled:#645b5f;--disabled-text:#ccc;--shadow:#32272c;--muted-accent:#50303e;--text:#fff}.bootstrap-styles .gm-blocos__lista{background:var(--bg);width:max-content;color:var(--text);box-shadow:0 3px 3px var(--shadow);border-radius:4px;margin:4px;padding:4px 8px}.bootstrap-styles .gm-blocos__lista h4{margin:3px 0;font-size:1.25rem;font-weight:300}.bootstrap-styles .gm-blocos__lista input[type=image]{border:none}.bootstrap-styles .gm-blocos__lista table{border-collapse:collapse;margin:6px 0 12px}.bootstrap-styles .gm-blocos__lista td{vertical-align:middle;margin:0;padding:3px .5ch}.bootstrap-styles .gm-blocos__lista td a[href]{color:#fff}.bootstrap-styles .gm-blocos__lista td label{margin:0;font-size:.92rem}.bootstrap-styles .gm-blocos__lista td small{font-size:.75rem}.bootstrap-styles .gm-blocos__lista tr{border:1px solid var(--disabled);border-width:1px 0}.bootstrap-styles .gm-blocos__lista tfoot td{padding-top:.75em;padding-bottom:.75em}.bootstrap-styles .gm-blocos__lista input.rename{font-size:1em}.bootstrap-styles .gm-blocos__lista .gm-erro,.bootstrap-styles .gm-blocos__lista .gm-aviso{color:#c00;background:#f4f1f1;width:fit-content;margin:2px auto 6px;padding:.1em .5ex;font-size:.9rem}.bootstrap-styles .gm-blocos__processo button,.bootstrap-styles .gm-blocos__lista button,.gm-blocos__dialog button{box-shadow:0 2px 4px var(--shadow);background:var(--muted-accent);color:var(--text);border:none;border-radius:3px;margin:0 auto 7px;padding:2px 20px;font-size:.86rem;display:block}.bootstrap-styles .gm-blocos__processo button:hover,.bootstrap-styles .gm-blocos__lista button:hover,.gm-blocos__dialog button:hover{background:var(--accent);transition:background-color .1s ease-in}.bootstrap-styles .gm-blocos__processo button:disabled,.bootstrap-styles .gm-blocos__lista button:disabled,.gm-blocos__dialog button:disabled{background:var(--disabled);color:var(--disabled-text);box-shadow:none}.bootstrap-styles .gm-blocos__dialog{background:var(--bg);color:var(--text);font-family:var(--font-family-sans-serif);border:3px ridge var(--border);border-radius:12px;min-width:25vw;font-size:1rem;box-shadow:0 4px 8px 4px #100a0c80}.bootstrap-styles .gm-blocos__dialog::backdrop{background:#100a0cbf}.bootstrap-styles .gm-blocos__dialog form{grid-template-rows:1fr 10fr 1fr;place-items:center;display:grid}.bootstrap-styles .gm-blocos__dialog form div{font-weight:700}.bootstrap-styles .gm-blocos__nome{all:unset}.bootstrap-styles .gm-blocos__processos{all:unset;border:1px inset var(--border);padding:.5em .5ch}.bootstrap-styles .gm-blocos__processo{background:var(--bg);color:var(--text);box-shadow:0 3px 3px var(--shadow);border-radius:4px;margin:2px 3px 4px;padding:4px}.bootstrap-styles .gm-blocos__processo h4{margin:3px 0;font-size:1.25rem;font-weight:300}.bootstrap-styles .gm-blocos__processo ul{margin:3px 0 7px;padding:0;list-style-type:none}.bootstrap-styles .gm-blocos__processo li{grid-gap:5px;border-radius:2px;grid-template-columns:auto 1fr auto;align-items:center;margin:4px 0;padding:5px;display:grid;position:relative}.bootstrap-styles .gm-blocos__processo li:before{content:"";pointer-events:none;border-bottom:1px solid #888;width:100%;height:100%;position:absolute;top:2px}.bootstrap-styles .gm-blocos__processo li:last-of-type:before{content:none}.bootstrap-styles .gm-blocos__processo li:hover{background:var(--accent)}.bootstrap-styles .gm-blocos__processo label{margin:0;font-size:.92rem}.bootstrap-styles .gm-blocos__processo .placeholder span{border-radius:4px;height:1.38rem;animation:1s ease-in-out infinite alternate pulse}.bootstrap-styles .gm-blocos__processo .placeholder span:first-of-type,.bootstrap-styles .gm-blocos__processo .placeholder span:last-of-type{width:1.38rem}@keyframes pulse{0%{background-color:var(--disabled)}to{background-color:var(--bg)}}.bootstrap-styles .gm-blocos__processo .error{color:red;background:#fff;border-radius:4px;margin:10px 5%;padding:4px 5%;font-weight:500}'
+  );
   function createBroadcastService(id, validate) {
     const listeners = new Set();
     const bc = new BroadcastChannel(id);
     bc.addEventListener('message', onMessage);
-    return { destroy, publish, subscribe };
+    return {
+      destroy,
+      publish,
+      subscribe,
+    };
     function onMessage(evt) {
       if (validate(evt.data))
         for (const listener of listeners) listener(evt.data);
@@ -149,77 +136,85 @@
   }
   function h(tag, props = null, ...children) {
     const element = document.createElement(tag);
-    for (const [key, value] of Object.entries(props ?? {})) {
-      if (key === 'style' || key === 'dataset') {
-        for (const [k, v] of Object.entries(value)) {
-          element[key][k] = v;
-        }
-      } else if (key === 'classList') {
+    for (const [key, value] of Object.entries(props ?? {}))
+      if (key === 'style' || key === 'dataset')
+        for (const [k, v] of Object.entries(value)) element[key][k] = v;
+      else if (key === 'classList') {
         let classes;
-        if (Array.isArray(value)) {
-          classes = value.filter(x => x !== null);
-        } else {
+        if (Array.isArray(value)) classes = value.filter(x => x !== null);
+        else
           classes = Object.entries(value).flatMap(([k, v]) => {
             if (!v) return [];
             return [k];
           });
-        }
-        for (const className of classes) {
-          element.classList.add(className);
-        }
-      } else {
-        element[key] = value;
-      }
-    }
+        for (const className of classes) element.classList.add(className);
+      } else element[key] = value;
     element.append(...children);
     return element;
   }
-  function createStore(getInitialState, reducer) {
+  function createPubSub() {
     const listeners = new Set();
-    let state = getInitialState();
-    return { dispatch, getState, subscribe };
-    function dispatch(action) {
-      state = reducer(state, action);
-      for (const l of listeners) l(state);
-    }
-    function getState() {
-      return state;
-    }
-    function subscribe(listener) {
-      listeners.add(listener);
-      listener(state);
-      return { unsubscribe };
-      function unsubscribe() {
-        listeners.delete(listener);
-      }
-    }
+    return {
+      publish(event) {
+        for (const l of listeners) l(event);
+      },
+      subscribe(listener) {
+        listeners.add(listener);
+        return {
+          unsubscribe() {
+            listeners.delete(listener);
+          },
+        };
+      },
+    };
   }
-  const makeConstructorsWith = (tagName, constructors) =>
+  function createStore(getInitialState, reducer) {
+    const pubsub = createPubSub();
+    let state = getInitialState();
+    return {
+      dispatch(action) {
+        state = reducer(state, action);
+        pubsub.publish(state);
+      },
+      getState() {
+        return state;
+      },
+      subscribe(listener) {
+        const subscription = pubsub.subscribe(listener);
+        listener(state);
+        return subscription;
+      },
+    };
+  }
+  var makeConstructorsWith = (tagName, constructors) =>
     Object.fromEntries(
       Object.entries(constructors).map(([k, v]) => [
         k,
         (...args) => tagWith(tagName)(k)(v(...args)),
       ])
     );
-  const tagWith =
+  var tagWith =
     tagName =>
-    tag2 =>
+    tag =>
     (obj = {}) => {
-      obj[tagName] = tag2;
+      obj[tagName] = tag;
       return obj;
     };
-  const isTaggedWith = tagName => tag2 => obj =>
+  var isTaggedWith = tagName => tag => obj =>
     typeof obj === 'object' &&
     obj !== null &&
     tagName in obj &&
-    obj[tagName] === tag2;
-  const Matching = { NOT_FOUND: 'NOT_FOUND', FOUND: 'FOUND' };
-  const matchWith = tagName => obj => {
+    obj[tagName] === tag;
+  var Matching = {
+    NOT_FOUND: 'NOT_FOUND',
+    FOUND: 'FOUND',
+  };
+  var matchWith = tagName => obj => {
     let status = tagWith('tag')(Matching.NOT_FOUND)();
-    const isTagged2 = isTaggedWith(tagName);
+    const isTagged = isTaggedWith(tagName);
     const ret = {
-      case(tag2, action) {
-        return ret.when(isTagged2(tag2), action);
+      case(tag, action) {
+        return ret.when(isTagged(tag), action);
       },
       get() {
         if (status.tag === Matching.FOUND) return status.result;
@@ -232,49 +227,47 @@
         return ret.get();
       },
       when(predicate, action) {
-        if (status.tag === Matching.NOT_FOUND && predicate(obj)) {
+        if (status.tag === Matching.NOT_FOUND && predicate(obj))
           status = tagWith('tag')(Matching.FOUND)({ result: action(obj) });
-        }
         return ret;
       },
     };
     return ret;
   };
-  class AssertionError extends Error {
+  var AssertionError = class extends Error {
     name = 'AssertionError';
     constructor(message) {
       super(message);
     }
-  }
+  };
   function assert(condition, message) {
     if (!condition) throw new AssertionError(message);
   }
   function isOfType(typeRepresentation) {
     return value => typeof value === typeRepresentation;
   }
-  const isOfTypeObject = isOfType('object');
-  const isString = isOfType('string');
+  var isOfTypeObject = isOfType('object');
+  var isString = isOfType('string');
   function isLiteral(literal) {
     return value => value === literal;
   }
-  const isUndefined = isLiteral(void 0);
-  const isNull = isLiteral(null);
+  var isUndefined = isLiteral(void 0);
+  var isNull = isLiteral(null);
   function negate(predicate) {
     return value => !predicate(value);
   }
-  const isNotNull = negate(isNull);
   function refine(...predicates) {
     return value => predicates.every(p => p(value));
   }
-  const isObject = refine(isOfTypeObject, isNotNull);
-  const isInteger = x => Number.isInteger(x);
-  const isNonNegativeInteger = refine(isInteger, x => x > -1);
-  const isNonEmptyString = refine(isString, x => x.trim().length > 0);
+  var isObject = refine(isOfTypeObject, negate(isNull));
+  var isInteger = x => Number.isInteger(x);
+  var isNonNegativeInteger = refine(isInteger, x => x > -1);
+  var isNonEmptyString = refine(isString, x => x.trim().length > 0);
   function isAnyOf(...predicates) {
     return value => predicates.some(p => p(value));
   }
-  const isNullish = x => x == null;
-  const isArray = x => Array.isArray(x);
+  var isNullish = x => x == null;
+  var isArray = x => Array.isArray(x);
   function isTypedArray(predicate) {
     return refine(isArray, xs => xs.every(predicate));
   }
@@ -285,13 +278,12 @@
       )
     );
   }
-  const numprocRE = /^5\d{8}20\d{2}404(?:00|7(?:0|1|2)|99)\d{2}$/;
-  const isNumProc = refine(isString, x => numprocRE.test(x));
-  const isIdBloco = isNonNegativeInteger;
-  const isNomeBloco = isNonEmptyString;
-  const isBloco = hasShape({
+  var numprocRE = /^5\d{8}20\d{2}404(?:00|7(?:0|1|2)|99)\d{2}$/;
+  var isNumProc = refine(isString, x => numprocRE.test(x));
+  var isIdBloco = isNonNegativeInteger;
+  var isBloco = hasShape({
     id: isIdBloco,
-    nome: isNomeBloco,
+    nome: isNonEmptyString,
     processos: isTypedArray(isNumProc),
   });
   function promisify(eventName) {
@@ -310,8 +302,8 @@
         }
       });
   }
-  const promisifyRequest = promisify('success');
-  const promisifyTransaction = promisify('complete');
+  var promisifyRequest = promisify('success');
+  var promisifyTransaction = promisify('complete');
   function open() {
     const req = indexedDB.open('gm-blocos', 4);
     req.addEventListener('upgradeneeded', onUpgradeNeeded, { once: true });
@@ -320,28 +312,21 @@
       const db = req.result;
       const transaction = req.transaction;
       let store;
-      if (oldVersion < 1) {
+      if (oldVersion < 1)
         store = db.createObjectStore('blocos', { keyPath: 'id' });
-      } else {
-        store = transaction.objectStore('blocos');
-      }
-      if (oldVersion < 2) {
-        store.createIndex('nome', ['nome'], { unique: true });
-      }
+      else store = transaction.objectStore('blocos');
+      if (oldVersion < 2) store.createIndex('nome', ['nome'], { unique: true });
       if (oldVersion < 3) {
         store.deleteIndex('nome');
         store.createIndex('nome', 'nome', { unique: true });
       }
-      if (oldVersion < 4) {
+      if (oldVersion < 4)
         store.createIndex('processos', 'processos', { multiEntry: true });
-      }
     }
   }
   async function makeTransaction(mode, createRequests) {
-    const db = await open();
-    const tx = db.transaction('blocos', mode);
-    const store = tx.objectStore('blocos');
-    const requests = createRequests(store);
+    const tx = (await open()).transaction('blocos', mode);
+    const requests = createRequests(tx.objectStore('blocos'));
     const [results, _done] = await Promise.all([
       Promise.all(requests.map(promisifyRequest)),
       promisifyTransaction(tx),
@@ -361,7 +346,7 @@
     assert(blocos.every(isBloco), 'Formato do banco de dados desconhecido.');
     return blocos.sort(compararBlocos);
   }
-  const compararBlocos = compareUsing(
+  var compararBlocos = compareUsing(
     bloco => bloco.nome,
     alt(
       compareUsing(x => x.toLowerCase()),
@@ -387,15 +372,15 @@
     if (a > b) return 1;
     return 0;
   }
-  function compareUsing(f2, compareFn = compareDefault) {
-    return (a, b) => compareFn(f2(a), f2(b));
+  function compareUsing(f, compareFn = compareDefault) {
+    return (a, b) => compareFn(f(a), f(b));
   }
   async function getBloco(id) {
     const [bloco] = await makeTransaction('readonly', store => [store.get(id)]);
     assert(isAnyOf(isBloco, isUndefined)(bloco));
     return bloco;
   }
-  const createBloco = writeBloco('add');
+  var createBloco = writeBloco('add');
   async function deleteBloco(id) {
     const [_done, blocos] = await makeTransaction('readwrite', store => [
       store.delete(id),
@@ -403,7 +388,7 @@
     ]);
     return validarBlocos(blocos);
   }
-  const updateBloco = writeBloco('put');
+  var updateBloco = writeBloco('put');
   function writeBloco(method) {
     return async bloco => {
       const [id, blocos] = await makeTransaction('readwrite', store => [
@@ -414,10 +399,40 @@
       return validarBlocos(blocos);
     };
   }
-  const isBroadcastMessage = hasShape({
+  var isBroadcastMessage = hasShape({
     type: isLiteral('Blocos'),
     blocos: isTypedArray(isBloco),
   });
+  var f = 0;
+  Array.isArray;
+  function u(e, t, n, o, i, u) {
+    t || (t = {});
+    var a,
+      c,
+      p = t;
+    if ('ref' in p)
+      for (c in ((p = {}), t)) 'ref' == c ? (a = t[c]) : (p[c] = t[c]);
+    var l = {
+      type: e,
+      props: p,
+      key: n,
+      ref: a,
+      __k: null,
+      __: null,
+      __b: 0,
+      __e: null,
+      __c: null,
+      constructor: void 0,
+      __v: --f,
+      __i: -1,
+      __u: 0,
+      __source: i,
+      __self: u,
+    };
+    if ('function' == typeof e && (a = e.defaultProps))
+      for (c in a) void 0 === p[c] && (p[c] = a[c]);
+    return (preact.options.vnode && preact.options.vnode(l), l);
+  }
   function LocalizadorProcessoLista() {
     const tabela = document.querySelector('table#tabelaLocalizadores');
     const { desmarcarTodosProcessos, marcarTodosProcessos } = (() => {
@@ -439,8 +454,7 @@
       };
       return ret;
     })();
-    const linhas = tabela?.rows ?? [];
-    const eitherMapa = traverse(linhas, (linha, i) => {
+    const eitherMapa = traverse(tabela?.rows ?? [], (linha, i) => {
       if (i === 0) return Right([]);
       const endereco = linha.cells[1]?.querySelector('a[href]')?.href;
       if (isUndefined(endereco))
@@ -459,19 +473,24 @@
       const checkbox = linha.cells[0]?.querySelector('input[type=checkbox]');
       if (isNullish(checkbox))
         return Left(new Error(`Caixa de seleção não encontrada: linha ${i}.`));
-      return Right([[numproc, { linha, checkbox, checked: checkbox.checked }]]);
+      return Right([
+        [
+          numproc,
+          {
+            linha,
+            checkbox,
+            checked: checkbox.checked,
+          },
+        ],
+      ]);
     }).map(entriess => new Map(entriess.flat(1)));
     if (eitherMapa.isLeft) return eitherMapa;
     const mapa = eitherMapa.rightValue;
     const processosMarcados = new Set();
     const processosNaoMarcados = new Set();
-    for (const [numproc, { checked }] of mapa) {
-      if (checked) {
-        processosMarcados.add(numproc);
-      } else {
-        processosNaoMarcados.add(numproc);
-      }
-    }
+    for (const [numproc, { checked }] of mapa)
+      if (checked) processosMarcados.add(numproc);
+      else processosNaoMarcados.add(numproc);
     const acoes =
       document.getElementById('fldAcoes') ??
       document.getElementById('divInfraAreaTabela');
@@ -497,7 +516,10 @@
     document.body.appendChild(dialog);
     const Model = makeConstructorsWith('status', {
       init: () => ({}),
-      loaded: (blocos, aviso) => ({ blocos, aviso }),
+      loaded: (blocos, aviso) => ({
+        blocos,
+        aviso,
+      }),
       error: error => ({ error }),
     });
     const matchModel = matchWith('status');
@@ -507,7 +529,10 @@
       excluirBloco: id => ({ id }),
       obterBlocos: () => ({}),
       removerProcessosAusentes: id => ({ id }),
-      renomearBloco: (id, nome) => ({ id, nome }),
+      renomearBloco: (id, nome) => ({
+        id,
+        nome,
+      }),
     });
     const SyncAction = makeConstructorsWith('type', {
       blocosObtidos: blocos => ({ blocos }),
@@ -523,20 +548,24 @@
       blocosModificados: blocos => ({ blocos }),
       mensagemRecebida: msg => ({ msg }),
     });
-    const Action2 = { ...AsyncAction, ...SyncAction, ...AliasAction };
+    const Action = {
+      ...AsyncAction,
+      ...SyncAction,
+      ...AliasAction,
+    };
     const bc = createBroadcastService('gm-blocos', isBroadcastMessage);
     const store = Object.assign(
       {},
       createStore(() => Model.init(), reducer)
     );
-    store.dispatch = handleAliasAction()(store.dispatch);
+    store.dispatch = handleAliasAction(store)(store.dispatch);
     store.dispatch = handleAsyncAction(store)(store.dispatch);
-    bc.subscribe(msg => store.dispatch(Action2.mensagemRecebida(msg)));
+    bc.subscribe(msg => store.dispatch(Action.mensagemRecebida(msg)));
     const onCliqueTabela = (() => {
       function recalcular() {
         processosMarcados.clear();
         processosNaoMarcados.clear();
-        for (const [numproc, info] of mapa) {
+        for (const [numproc, info] of mapa)
           if (info.checkbox.checked) {
             info.checked = true;
             processosMarcados.add(numproc);
@@ -544,7 +573,6 @@
             info.checked = false;
             processosNaoMarcados.add(numproc);
           }
-        }
         update(store.getState());
       }
       let timer;
@@ -553,20 +581,18 @@
         timer = window.setTimeout(recalcular, 100);
       };
     })();
-    if (tabela) {
-      tabela.addEventListener('click', onCliqueTabela);
-    }
+    if (tabela) tabela.addEventListener('click', onCliqueTabela);
     store.subscribe(update);
-    store.dispatch(Action2.obterBlocos());
+    store.dispatch(Action.obterBlocos());
     return Right(void 0);
     function update(state) {
-      return preact.render(u(Main2, { state }), div);
+      return (0, preact.render)(u(Main, { state }), div);
     }
     function reducer(state, action) {
       return matchWith('type')(action)
         .case('blocosObtidos', ({ blocos }) =>
           matchModel(state)
-            .case('error', state2 => state2)
+            .case('error', state => state)
             .otherwise(() => {
               const info = blocos.map(bloco => ({
                 ...bloco,
@@ -581,15 +607,15 @@
         )
         .case('checkboxClicado', ({ id, estadoAnterior }) =>
           matchModel(state)
-            .case('loaded', state2 => {
-              if (estadoAnterior === 'disabled') return state2;
+            .case('loaded', state => {
+              if (estadoAnterior === 'disabled') return state;
               desmarcarTodosProcessos();
               const processos = (() => {
                 if (id === -1) {
                   const processosComBloco = new Set(
                     Array.from(
-                      state2.blocos.flatMap(({ processos: processos2 }) =>
-                        processos2.filter(p2 => mapa.has(p2))
+                      state.blocos.flatMap(({ processos }) =>
+                        processos.filter(p => mapa.has(p))
                       )
                     )
                   );
@@ -598,13 +624,12 @@
                       .filter(([x]) => !processosComBloco.has(x))
                       .map(([numproc]) => numproc)
                   );
-                } else {
+                } else
                   return new Set(
-                    state2.blocos
+                    state.blocos
                       .filter(x => x.id === id)
-                      .flatMap(x => x.processos.filter(x2 => mapa.has(x2)))
+                      .flatMap(x => x.processos.filter(x => mapa.has(x)))
                   );
-                }
               })();
               for (const [numproc, info] of mapa) {
                 const checked = processos.has(numproc);
@@ -612,41 +637,42 @@
                 info.checkbox.disabled = !checked;
               }
               marcarTodosProcessos();
-              for (const info of mapa.values()) {
-                info.checkbox.disabled = false;
-              }
-              return { ...state2 };
+              for (const info of mapa.values()) info.checkbox.disabled = false;
+              return { ...state };
             })
-            .otherwise(state2 => state2)
+            .otherwise(state => state)
             .get()
         )
         .case('erroCapturado', ({ aviso }) =>
           matchModel(state)
             .case('init', () => Model.error(aviso))
-            .case('error', state2 => state2)
-            .case('loaded', state2 => ({ ...state2, aviso }))
+            .case('error', state => state)
+            .case('loaded', state => ({
+              ...state,
+              aviso,
+            }))
             .get()
         )
         .case('erroDesconhecido', ({ erro }) =>
           matchModel(state)
-            .case('error', state2 => state2)
+            .case('error', state => state)
             .otherwise(() => Model.error(erro))
             .get()
         )
         .case('reset', () => Model.init())
         .get();
     }
-    function handleAsyncAction(store2) {
+    function handleAsyncAction(store) {
       return next => {
         return action => {
-          const isAsyncAction = action2 =>
-            Object.keys(AsyncAction).includes(action2.type);
+          const isAsyncAction = action =>
+            Object.keys(AsyncAction).includes(action.type);
           if (!isAsyncAction(action)) return next(action);
-          const promise = matchWith('type')(action)
+          matchWith('type')(action)
             .case('criarBloco', async ({ nome }) => {
               const blocos = await getBlocos();
               if (blocos.some(x => x.nome === nome))
-                return Action2.erroCapturado(
+                return Action.erroCapturado(
                   `Já existe um bloco com o nome ${JSON.stringify(nome)}.`
                 );
               const bloco = {
@@ -654,107 +680,118 @@
                 nome,
                 processos: [],
               };
-              return Action2.blocosModificados(await createBloco(bloco));
+              return Action.blocosModificados(await createBloco(bloco));
             })
             .case('excluirBD', async () => {
               await deleteBlocos();
-              return Action2.obterBlocos();
+              return Action.obterBlocos();
             })
             .case('excluirBloco', async ({ id }) =>
-              Action2.blocosModificados(await deleteBloco(id))
+              Action.blocosModificados(await deleteBloco(id))
             )
             .case('obterBlocos', async () =>
-              Action2.blocosModificados(await getBlocos())
+              Action.blocosModificados(await getBlocos())
             )
             .case('removerProcessosAusentes', async ({ id }) => {
               const bloco = await getBloco(id);
               if (!bloco) throw new Error(`Bloco não encontrado: ${id}.`);
               const processos = bloco.processos.filter(x => mapa.has(x));
-              return Action2.blocosModificados(
-                await updateBloco({ ...bloco, processos })
+              return Action.blocosModificados(
+                await updateBloco({
+                  ...bloco,
+                  processos,
+                })
               );
             })
             .case('renomearBloco', async ({ id, nome }) => {
               const blocos = await getBlocos();
               const bloco = blocos.find(x => x.id === id);
               if (!bloco) throw new Error(`Bloco não encontrado: ${id}.`);
-              const others = blocos.filter(x => x.id !== id);
-              if (others.some(x => x.nome === nome))
-                return Action2.erroCapturado(
+              if (blocos.filter(x => x.id !== id).some(x => x.nome === nome))
+                return Action.erroCapturado(
                   `Já existe um bloco com o nome ${JSON.stringify(nome)}.`
                 );
-              return Action2.blocosModificados(
-                await updateBloco({ ...bloco, nome })
+              return Action.blocosModificados(
+                await updateBloco({
+                  ...bloco,
+                  nome,
+                })
               );
             })
-            .get();
-          promise.catch(Action2.erroDesconhecido).then(store2.dispatch);
-          if (action.type === 'obterBlocos') return next(Action2.reset());
+            .get()
+            .catch(Action.erroDesconhecido)
+            .then(store.dispatch);
+          if (action.type === 'obterBlocos') return next(Action.reset());
         };
       };
     }
     function handleAliasAction(_store) {
       return next => {
         return action => {
-          const replaced = matchWith('type')(action)
-            .case('blocosModificados', ({ blocos }) => {
-              bc.publish({ type: 'Blocos', blocos });
-              return Action2.blocosObtidos(blocos);
-            })
-            .case('mensagemRecebida', ({ msg: { blocos } }) =>
-              Action2.blocosObtidos(blocos)
-            )
-            .otherwise(s => s)
-            .get();
-          return next(replaced);
+          return next(
+            matchWith('type')(action)
+              .case('blocosModificados', ({ blocos }) => {
+                bc.publish({
+                  type: 'Blocos',
+                  blocos,
+                });
+                return Action.blocosObtidos(blocos);
+              })
+              .case('mensagemRecebida', ({ msg: { blocos } }) =>
+                Action.blocosObtidos(blocos)
+              )
+              .otherwise(s => s)
+              .get()
+          );
         };
       };
     }
-    function Main2({ state }) {
+    function Main({ state }) {
       return matchModel(state)
-        .case('error', state2 => u(ShowError2, { reason: state2.error }))
-        .case('loaded', state2 => u(Blocos2, { state: state2 }))
+        .case('error', state => u(ShowError, { reason: state.error }))
+        .case('loaded', state => u(Blocos, { state }))
         .case('init', () => u(Loading, {}))
         .get();
     }
     function Loading() {
       return u(preact.Fragment, { children: 'Carregando...' });
     }
-    function ShowError2({ reason }) {
-      const message = messageFromReason2(reason);
+    function ShowError({ reason }) {
+      const message = messageFromReason(reason);
       return u(preact.Fragment, {
         children: [
-          u('div', { class: 'gm-erro', children: message }),
+          u('div', {
+            class: 'gm-erro',
+            children: message,
+          }),
           u('button', {
-            onClick: () => store.dispatch(Action2.obterBlocos()),
+            onClick: () => store.dispatch(Action.obterBlocos()),
             children: 'Tentar carregar dados salvos',
           }),
           ' ',
           u('button', {
-            onClick: () => store.dispatch(Action2.excluirBD()),
+            onClick: () => store.dispatch(Action.excluirBD()),
             children: 'Apagar os dados locais',
           }),
         ],
       });
     }
-    function messageFromReason2(reason) {
+    function messageFromReason(reason) {
       if (reason instanceof Error) {
-        if (reason.message) {
-          return `Ocorreu um erro: ${reason.message}`;
-        }
+        if (reason.message) return `Ocorreu um erro: ${reason.message}`;
         return 'Ocorreu um erro desconhecido.';
       }
       return `Ocorreu um erro: ${String(reason)}`;
     }
-    function Blocos2({ state }) {
-      const [nome, setNome] = hooks.useState('');
-      const onSubmit = hooks.useCallback(
+    function Blocos({ state }) {
+      const [nome, setNome] = (0, preact_hooks.useState)('');
+      const onSubmit = (0, preact_hooks.useCallback)(
         e => {
           e.preventDefault();
-          if (isNonEmptyString(nome)) store.dispatch(Action2.criarBloco(nome));
+          if (isNonEmptyString(nome)) store.dispatch(Action.criarBloco(nome));
           else
             store.dispatch(
-              Action2.erroCapturado('Nome do bloco não pode estar em branco.')
+              Action.erroCapturado('Nome do bloco não pode estar em branco.')
             );
           setNome('');
         },
@@ -763,7 +800,7 @@
       let aviso = state.aviso ? u(Aviso, { children: state.aviso }) : null;
       const processosComBlocoNestaPagina = new Set(
         state.blocos.flatMap(({ processos }) =>
-          processos.filter(p2 => mapa.has(p2))
+          processos.filter(p => mapa.has(p))
         )
       );
       const processosSemBloco = new Map(
@@ -773,12 +810,10 @@
       );
       const semBloco = (() => {
         if (processosSemBloco.size === 0) return 'disabled';
-        for (const numproc of processosMarcados) {
+        for (const numproc of processosMarcados)
           if (!processosSemBloco.has(numproc)) return 'unchecked';
-        }
-        for (const numproc of processosNaoMarcados) {
+        for (const numproc of processosNaoMarcados)
           if (processosSemBloco.has(numproc)) return 'unchecked';
-        }
         return 'checked';
       })();
       return u(preact.Fragment, {
@@ -802,7 +837,7 @@
                           checked: semBloco === 'checked',
                           onClick: () =>
                             store.dispatch(
-                              Action2.checkboxClicado(-1, semBloco)
+                              Action.checkboxClicado(-1, semBloco)
                             ),
                         }),
                       }),
@@ -810,7 +845,7 @@
                         children: u('label', {
                           onClick: () =>
                             store.dispatch(
-                              Action2.checkboxClicado(-1, semBloco)
+                              Action.checkboxClicado(-1, semBloco)
                             ),
                           children: '(processos sem bloco)',
                         }),
@@ -848,30 +883,31 @@
       evt.preventDefault();
       const nome = prompt('Nome do novo bloco:');
       if (nome === null) return;
-      if (isNonEmptyString(nome)) {
-        store.dispatch(Action2.criarBloco(nome));
-      } else {
+      if (isNonEmptyString(nome)) store.dispatch(Action.criarBloco(nome));
+      else
         store.dispatch(
-          Action2.erroCapturado('Nome do bloco não pode estar em branco.')
+          Action.erroCapturado('Nome do bloco não pode estar em branco.')
         );
-      }
     }
     function Aviso(props) {
       return u(preact.Fragment, {
         children: [
-          u('div', { class: 'gm-aviso', children: props.children }),
+          u('div', {
+            class: 'gm-aviso',
+            children: props.children,
+          }),
           u('button', {
             type: 'button',
-            onClick: () => store.dispatch(Action2.obterBlocos()),
+            onClick: () => store.dispatch(Action.obterBlocos()),
             children: 'Recarregar dados',
           }),
         ],
       });
     }
     function BlocoPaginaLista(props) {
-      const [editing, setEditing] = hooks.useState(false);
-      const input = preact.createRef();
-      hooks.useEffect(() => {
+      const [editing, setEditing] = (0, preact_hooks.useState)(false);
+      const input = (0, preact.createRef)();
+      (0, preact_hooks.useEffect)(() => {
         if (editing && input.current) {
           input.current.select();
           input.current.focus();
@@ -887,7 +923,7 @@
         src: 'imagens/minuta_transferir.png',
         label: 'Remover processos ausentes',
         onClick: () =>
-          store.dispatch(Action2.removerProcessosAusentes(props.id)),
+          store.dispatch(Action.removerProcessosAusentes(props.id)),
       });
       if (editing) {
         displayNome = u(preact.Fragment, {
@@ -897,9 +933,8 @@
               ref: input,
               onKeyPress,
               onKeyUp: evt => {
-                if (evt.key === 'Escape' || evt.key === 'Esc') {
+                if (evt.key === 'Escape' || evt.key === 'Esc')
                   setEditing(() => false);
-                }
               },
               value: props.nome,
             }),
@@ -911,20 +946,16 @@
         });
         botaoRenomear = null;
       }
-      if (props.total <= props.nestaPagina) {
-        removerAusentes = null;
-      }
+      if (props.total <= props.nestaPagina) removerAusentes = null;
       const chkState = (() => {
         const meusProcessosNestaPagina = new Set(
           props.processos.filter(n => mapa.has(n))
         );
         if (meusProcessosNestaPagina.size === 0) return 'disabled';
-        for (const numproc of processosMarcados) {
+        for (const numproc of processosMarcados)
           if (!meusProcessosNestaPagina.has(numproc)) return 'unchecked';
-        }
-        for (const numproc of processosNaoMarcados) {
+        for (const numproc of processosNaoMarcados)
           if (meusProcessosNestaPagina.has(numproc)) return 'unchecked';
-        }
         return 'checked';
       })();
       const qtdProcessos = u('small', {
@@ -941,13 +972,13 @@
                 cursor: chkState === 'disabled' ? 'not-allowed' : 'auto',
               },
               onClick: () =>
-                store.dispatch(Action2.checkboxClicado(props.id, chkState)),
+                store.dispatch(Action.checkboxClicado(props.id, chkState)),
             }),
           }),
           u('td', {
             children: u('label', {
               onClick: () =>
-                store.dispatch(Action2.checkboxClicado(props.id, chkState)),
+                store.dispatch(Action.checkboxClicado(props.id, chkState)),
               children: displayNome,
             }),
           }),
@@ -998,13 +1029,12 @@
           evt.preventDefault();
           const nome = evt.currentTarget.value;
           setEditing(false);
-          if (isNonEmptyString(nome)) {
-            store.dispatch(Action2.renomearBloco(props.id, nome));
-          } else {
+          if (isNonEmptyString(nome))
+            store.dispatch(Action.renomearBloco(props.id, nome));
+          else
             store.dispatch(
-              Action2.erroCapturado('Nome do bloco não pode estar em branco.')
+              Action.erroCapturado('Nome do bloco não pode estar em branco.')
             );
-          }
         }
       }
       function onRenomearClicked() {
@@ -1017,7 +1047,7 @@
           confirmed = window.confirm(
             `Este bloco possui ${len} processo${len > 1 ? 's' : ''}. Deseja excluí-lo?`
           );
-        if (confirmed) store.dispatch(Action2.excluirBloco(props.id));
+        if (confirmed) store.dispatch(Action.excluirBloco(props.id));
       }
     }
     function BotaoAcao({ onClick, label, src }) {
@@ -1036,7 +1066,7 @@
       });
     }
   }
-  const Action = makeConstructorsWith('type', {
+  var Action = makeConstructorsWith('type', {
     blocosModificados: (blocos, { fecharJanela = false } = {}) => ({
       blocos,
       fecharJanela,
@@ -1051,8 +1081,8 @@
     obterBlocos: () => ({}),
     remover: id => ({ id }),
   });
-  const matchAction = matchWith('type');
-  const State = makeConstructorsWith('status', {
+  var matchAction = matchWith('type');
+  var State = makeConstructorsWith('status', {
     Loading: blocos => ({ blocos }),
     Success: blocos => ({ blocos }),
     Error: reason => ({ reason }),
@@ -1065,7 +1095,7 @@
       document.createElement('div')
     );
     div.className = 'gm-blocos__processo';
-    preact.render(u(Main, { ...{ numproc } }), div);
+    (0, preact.render)(u(Main, { numproc }), div);
     return Right(void 0);
   }
   function createReducer({ bc, numproc }) {
@@ -1090,7 +1120,10 @@
     function reducer(state, action) {
       return matchAction(action)
         .case('blocosModificados', ({ blocos, fecharJanela }) => {
-          bc.publish({ type: 'Blocos', blocos });
+          bc.publish({
+            type: 'Blocos',
+            blocos,
+          });
           if (fecharJanela) window.close();
           return State.Success(blocos);
         })
@@ -1113,8 +1146,8 @@
         .case('inserir', ({ id, fecharJanela }) =>
           modificarProcessos(state, {
             id,
-            fn: (processos, numproc2) => {
-              processos.add(numproc2);
+            fn: (processos, numproc) => {
+              processos.add(numproc);
             },
             fecharJanela,
           })
@@ -1130,8 +1163,8 @@
         .case('remover', ({ id }) =>
           modificarProcessos(state, {
             id,
-            fn: (processos, numproc2) => {
-              processos.delete(numproc2);
+            fn: (processos, numproc) => {
+              processos.delete(numproc);
             },
             fecharJanela: false,
           })
@@ -1140,39 +1173,43 @@
     }
   }
   function Main({ numproc }) {
-    const bc = hooks.useMemo(() => {
+    const bc = (0, preact_hooks.useMemo)(() => {
       return createBroadcastService('gm-blocos', isBroadcastMessage);
     }, []);
-    const handleStateAction = hooks.useMemo(() => {
-      return createReducer({ bc, numproc });
+    const handleStateAction = (0, preact_hooks.useMemo)(() => {
+      return createReducer({
+        bc,
+        numproc,
+      });
     }, []);
-    const [state, dispatch] = hooks.useReducer((state2, action) => {
-      const result = handleStateAction(state2, action);
+    const [state, dispatch] = (0, preact_hooks.useReducer)((state, action) => {
+      const result = handleStateAction(state, action);
       if (!Array.isArray(result)) return result;
       const [newState, promise] = result;
       promise.catch(Action.erro).then(dispatch);
       return newState;
     }, State.Loading([]));
-    hooks.useEffect(() => {
+    (0, preact_hooks.useEffect)(() => {
       const sub = bc.subscribe(msg => dispatch(Action.mensagemRecebida(msg)));
       return () => {
         sub.unsubscribe();
       };
     }, []);
-    hooks.useEffect(() => {
+    (0, preact_hooks.useEffect)(() => {
       dispatch(Action.obterBlocos());
     }, []);
-    const criarBloco = hooks.useCallback(
+    const criarBloco = (0, preact_hooks.useCallback)(
       nome => dispatch(Action.criarBloco(nome)),
       []
     );
-    const toggleBloco = hooks.useCallback((id, operacao, fecharJanela) => {
-      if (operacao === 'inserir') {
-        dispatch(Action.inserir(id, { fecharJanela }));
-      } else {
-        dispatch(Action.remover(id));
-      }
-    }, []);
+    const toggleBloco = (0, preact_hooks.useCallback)(
+      (id, operacao, fecharJanela) => {
+        if (operacao === 'inserir')
+          dispatch(Action.inserir(id, { fecharJanela }));
+        else dispatch(Action.remover(id));
+      },
+      []
+    );
     if (state.status === 'Error')
       return u(ShowError, {
         reason: state.reason,
@@ -1192,7 +1229,10 @@
     return u(preact.Fragment, {
       children: [
         u('h4', { children: 'Blocos' }),
-        u('div', { class: 'error', children: message }),
+        u('div', {
+          class: 'error',
+          children: message,
+        }),
         u('button', {
           type: 'button',
           onClick: onRecarregarClick,
@@ -1203,9 +1243,7 @@
   }
   function messageFromReason(reason) {
     if (reason instanceof Error) {
-      if (reason.message) {
-        return `Ocorreu um erro: ${reason.message}`;
-      }
+      if (reason.message) return `Ocorreu um erro: ${reason.message}`;
       return 'Ocorreu um erro desconhecido.';
     }
     return `Ocorreu um erro: ${String(reason)}`;
@@ -1219,16 +1257,20 @@
       children: [
         u('h4', { children: 'Blocos' }),
         u('ul', { children: [li, li, li] }),
-        u('button', { type: 'button', disabled: true, children: 'Novo' }),
+        u('button', {
+          type: 'button',
+          disabled: true,
+          children: 'Novo',
+        }),
       ],
     });
   }
   function Blocos(props) {
-    const disabled = hooks.useMemo(
+    const disabled = (0, preact_hooks.useMemo)(
       () => props.state.status === 'Loading',
       [props.state.status]
     );
-    const infoBlocos = hooks.useMemo(
+    const infoBlocos = (0, preact_hooks.useMemo)(
       () =>
         props.state.blocos.map(({ id, nome, processos }) => ({
           id,
@@ -1237,13 +1279,11 @@
         })),
       [props.state.blocos]
     );
-    const onNovoClicked = hooks.useCallback(evt => {
+    const onNovoClicked = (0, preact_hooks.useCallback)(evt => {
       evt.preventDefault();
       const nome = prompt('Nome do novo bloco:');
       if (nome === null) return;
-      if (isNonEmptyString(nome)) {
-        props.criarBloco(nome);
-      }
+      if (isNonEmptyString(nome)) props.criarBloco(nome);
     }, []);
     return u(preact.Fragment, {
       children: [
@@ -1271,21 +1311,19 @@
     });
   }
   function BlocoPaginaProcesso(props) {
-    const onChange = hooks.useCallback(
+    const onChange = (0, preact_hooks.useCallback)(
       evt => {
-        if (evt.currentTarget.checked) {
+        if (evt.currentTarget.checked)
           props.toggleBloco(props.id, 'inserir', false);
-        } else {
-          props.toggleBloco(props.id, 'remover', false);
-        }
+        else props.toggleBloco(props.id, 'remover', false);
       },
       [props.id]
     );
-    const onTransportarClick = hooks.useCallback(() => {
+    const onTransportarClick = (0, preact_hooks.useCallback)(() => {
       infraTooltipOcultar();
       props.toggleBloco(props.id, 'inserir', true);
     }, [props.id]);
-    const transportar = hooks.useMemo(() => {
+    const transportar = (0, preact_hooks.useMemo)(() => {
       if (props.inserido) return u('span', {});
       return u(preact.Fragment, {
         children: [
@@ -1304,18 +1342,23 @@
         ],
       });
     }, [props.inserido, props.disabled, props.id]);
-    const id = hooks.useMemo(() => `gm-bloco-${props.id}`, [props.id]);
     return u('li', {
       children: [
         u('input', {
-          id,
+          id: (0, preact_hooks.useMemo)(
+            () => `gm-bloco-${props.id}`,
+            [props.id]
+          ),
           type: 'checkbox',
           checked: props.inserido,
           onChange,
           disabled: props.disabled,
         }),
         ' ',
-        u('label', { for: `gm-bloco-${props.id}`, children: props.nome }),
+        u('label', {
+          for: `gm-bloco-${props.id}`,
+          children: props.nome,
+        }),
         transportar,
       ],
     });
@@ -1335,9 +1378,7 @@
         if (!isNumProc(numproc))
           return Left(
             new Error(
-              `Não foi possível analisar o número do proceso: ${JSON.stringify(
-                numproc
-              )}.`
+              `Não foi possível analisar o número do proceso: ${JSON.stringify(numproc)}.`
             )
           );
         return ProcessoSelecionar(numproc);
@@ -1352,9 +1393,7 @@
     if (e instanceof AggregateError) {
       console.error(e);
       console.debug('Erros:', e.errors);
-    } else {
-      console.error(e);
-    }
+    } else console.error(e);
     return Right(void 0);
   });
 })(preact, preactHooks);

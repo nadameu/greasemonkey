@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        atualizar-relatorio-geral
-// @name:pt-BR  Atualizar relatório geral
+// @name:pt-BR  eproc - atualizar relatório geral
 // @namespace   http://nadameu.com.br
 // @grant       none
 // @version     2.0.0

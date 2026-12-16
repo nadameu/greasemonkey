@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name exportar-excel
-// @name:pt-br Exportar dados para Excel
+// @name:pt-BR  eproc - exportar dados para Excel
 // @namespace http://nadameu.com.br
 // @version 1.0.1
 // @include /^https:\/\/eproc\.jf(pr|rs|sc)\.jus\.br\/eprocV2\/controlador\.php\?acao=processo_selecionar&/
