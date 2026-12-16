@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name        acoes-flutuantes
-// @name:pt-BR  Ações flutuantes
+// @name:pt-BR  eproc - ações flutuantes
 // @namespace   http://nadameu.com.br
 // @match       https://eproc.jfpr.jus.br/eprocV2/controlador.php?acao=processo_selecionar&*
 // @match       https://eproc.jfrs.jus.br/eprocV2/controlador.php?acao=processo_selecionar&*
 // @match       https://eproc.jfsc.jus.br/eprocV2/controlador.php?acao=processo_selecionar&*
 // @match       https://eproc.trf4.jus.br/eproc2trf4/controlador.php?acao=processo_selecionar&*
 // @grant       GM_addStyle
-// @version     5.2.0
+// @version     5.2.1
 // @author      nadameu
 // ==/UserScript==
 
