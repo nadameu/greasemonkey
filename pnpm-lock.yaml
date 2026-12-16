@@ -465,6 +465,8 @@ importers:
         specifier: workspace:^
         version: link:../../lib/enderecos-eproc
 
+  userscripts/gmail-numproc: {}
+
   userscripts/seeu-esmaecer-links: {}
 
   userscripts/seeu-movimentacoes:

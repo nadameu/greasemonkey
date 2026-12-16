@@ -1,0 +1,21 @@
+{
+  "name": "gmail-numproc",
+  "gm_name": "GMail - links em números de processos",
+  "version": "1.2.0",
+  "description": "Lê números de processos em e-mails e cria links para abertura no eproc",
+  "private": true,
+  "author": "nadameu",
+  "type": "module",
+  "scripts": {
+    "build": "run-s type-check compile format",
+    "compile": "vite build",
+    "dev": "run-p watch preview",
+    "format": "prettier --write ../../gmail-numproc.user.js",
+    "preview": "vite preview --open ../../gmail-numproc.user.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest watch",
+    "type-check": "tsc",
+    "watch": "vite build --watch"
+  }
+}
