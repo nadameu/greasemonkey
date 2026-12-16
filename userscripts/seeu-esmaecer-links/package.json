@@ -11,12 +11,6 @@
     "compile": "vite build",
     "dev": "vite",
     "format": "prettier --write ../../seeu-esmaecer-links.user.js",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest watch",
     "type-check": "tsc"
-  },
-  "devDependencies": {
-    "jsdom": "^25.0.1"
   }
 }
