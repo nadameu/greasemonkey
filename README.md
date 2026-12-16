@@ -53,30 +53,8 @@ pnpm -r build
 
 ## Criar um userscript
 
-Copie o modelo em [`docs/templates/new-userscript/`](docs/templates/new-userscript/)
-para `userscripts/<slug>/`, ajuste `package.json`, a entrada em `src/index.ts`
-e o bloco `userscript` do Vite.
-
-O nome de um userscript novo deve ser um slug em minúsculas no formato
-`[nome-do-sistema]-[nome-da-funcionalidade]`, com palavras separadas por
-hífens. Use também esse mesmo slug no nome do diretório, do pacote e do arquivo
-distribuído. Exemplos:
-
-- `eproc-abrir-em-janelas`
-- `sei-zoom-documentos`
-
-O nome em pt-br usado pelos metadados Greasemonkey (`gm_name`) deve combinar o
-nome do sistema com uma descrição em prosa, separados por `" - "`:
-
-- `eproc - abrir em janelas`
-- `SEI - zoom documentos`
-
-Preserve a grafia do nome do sistema. Sistemas existentes:
-`eproc`, `SEI`, `SEEU`, `RENAJUD`, `BNMP`, `Achei!` e `SERH`.
-
-Não renomeie scripts antigos já publicados: usuários instalados não precisam
-mudar o local de download. A convenção se aplica a userscripts criados a partir
-de agora.
+Siga a skill [Criar userscript](.agents/skills/create-userscript/SKILL.md), que
+aponta para o modelo e para as convenções de nomenclatura.
 
 O arquivo final continua sendo criado na raiz, por convenção de
 `build.outDir: '../..'` e `emptyOutDir: false`.
