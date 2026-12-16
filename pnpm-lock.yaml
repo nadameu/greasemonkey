@@ -453,6 +453,12 @@ importers:
         specifier: workspace:^
         version: link:../../lib/handler
 
+  userscripts/eproc-minutas-para-llm:
+    devDependencies:
+      '@nadameu/enderecos-eproc':
+        specifier: workspace:^
+        version: link:../../lib/enderecos-eproc
+
   userscripts/gerenciar-entidades:
     dependencies:
       '@nadameu/create-element':

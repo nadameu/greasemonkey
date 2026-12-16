@@ -1,0 +1,19 @@
+{
+  "name": "eproc-minutas-para-llm",
+  "gm_name": "eproc - extrair conteúdo de minuta para análise por LLM",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extrai o conteúdo da minuta (código HTML) de maneira simplificada, para análise por LLMs como Gemini.",
+  "author": "nadameu",
+  "type": "module",
+  "scripts": {
+    "build": "run-s type-check compile format",
+    "compile": "vite build",
+    "dev": "vite",
+    "format": "prettier --write ../../eproc-minutas-para-llm.user.js",
+    "type-check": "tsc"
+  },
+  "devDependencies": {
+    "@nadameu/enderecos-eproc": "workspace:^"
+  }
+}
