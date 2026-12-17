@@ -7,6 +7,8 @@ import * as db from './database';
 import classes from './estilos.module.scss';
 import { formatar_intervalo } from './formatar_intervalo';
 import { formatar_numproc } from './formatar_numproc';
+import { createDriveConnectionControls } from './google_drive_ui';
+import { googleDrive } from './google_drive';
 import { log_error } from './log_error';
 import { mensagem_aviso_favoritos } from './mensagem_aviso_favoritos';
 import { isNumProc, NumProc } from './NumProc';
@@ -186,6 +188,8 @@ function criar_dialogo_favoritos(
     classes
   );
   aviso.append(...mensagem_aviso_favoritos.map(x => h('p', {}, x)));
+  const driveConnection = createDriveConnectionControls(googleDrive);
+  aviso.append(driveConnection.element);
   const criar_links_numproc = criar_links_dialogo(dialogo, abrir_processo);
   const botoes_exportar: HTMLButtonElement[] = [];
   barras.forEach(barra => {
@@ -319,6 +323,7 @@ function criar_dialogo_favoritos(
   return {
     dialogo,
     update(dados: ({ numproc: NumProc } & db.Favorito)[]) {
+      driveConnection.refresh();
       link_download.href = `data:application/json,${window.encodeURIComponent(JSON.stringify(dados, undefined, 2))}`;
       if (dados.length === 0) {
         output.textContent = 'Não há favoritos cadastrados.';

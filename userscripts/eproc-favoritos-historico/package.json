@@ -12,6 +12,7 @@
     "compile": "vite build",
     "format": "prettier --write ../../eproc-favoritos-historico.user.js",
     "preview": "vite preview",
+    "test": "vitest run",
     "type-check": "tsc"
   },
   "devDependencies": {

@@ -35,7 +35,7 @@ Este ticket deriva da
 
 ## Dependências
 
-- Bloqueado pelo ticket
+- Dependência atendida pelo ticket
   [01 — Conexão Google e acesso ao Drive](<./2026-12-17 01 Conexão Google e acesso ao Drive.md>).
 
 ## Critérios de aceite
