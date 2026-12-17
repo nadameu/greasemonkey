@@ -88,3 +88,14 @@ por meio da conta Google do usuário, mantendo o backup manual existente.
 - Desconectar interrompe a sincronização e permite escolher se os dados
   remotos serão apagados ou mantidos.
 - Importação e exportação manual de favoritos continuam disponíveis.
+
+## Tickets relacionados e dependências
+
+As entregas foram divididas em fatias verticais, cada uma com interface,
+lógica/persistência e verificação próprias:
+
+1. [Conexão Google e acesso ao Drive](<./2026-12-17 01 Conexão Google e acesso ao Drive.md>)
+2. [Mesclagem e sincronização do estado completo](<./2026-12-17 02 Mesclagem e sincronização do estado completo.md>)
+3. [Sincronização imediata de alterações de favoritos](<./2026-12-17 03 Sincronização imediata de alterações de favoritos.md>)
+4. [Agendamento, retries e avisos de falha](<./2026-12-17 04 Agendamento, retries e avisos de falha.md>)
+5. [Desconexão e gestão dos dados remotos](<./2026-12-17 05 Desconexão e gestão dos dados remotos.md>)
